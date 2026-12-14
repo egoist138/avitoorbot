@@ -1,0 +1,5 @@
+.env
+state.db
+__pycache__/
+debug/
+*.log

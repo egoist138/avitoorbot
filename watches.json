@@ -1,0 +1,72 @@
+{
+  "interval_seconds": 15,
+  "watches": [
+    {
+      "name": "Иркутск · iphone 15 pro max",
+      "url": "https://www.avito.ru/irkutsk?q=iphone+15+pro+max&s=104&pmax=60000&user=1",
+      "max_price": 60000,
+      "include": [],
+      "exclude": [
+        "чехол",
+        "стекло",
+        "запчаст"
+      ],
+      "min_price": null,
+      "max_age": "",
+      "max_length": null,
+      "min_length": null,
+      "same": []
+    },
+    {
+      "name": "Москва · iphone 17 pro max",
+      "url": "https://www.avito.ru/moskva?q=iphone+17+pro+max&s=104&pmax=100000",
+      "max_price": 100000,
+      "include": [],
+      "exclude": [
+        "чехол",
+        "стекло",
+        "запчаст"
+      ],
+      "min_price": null,
+      "max_age": "",
+      "max_length": null,
+      "min_length": null,
+      "same": []
+    },
+    {
+      "name": "Москва · iphone 16 pro max",
+      "url": "https://www.avito.ru/moskva?q=iphone+16+pro+max&s=104&pmax=100000",
+      "max_price": 100000,
+      "include": [],
+      "exclude": [
+        "чехол",
+        "стекло",
+        "запчаст"
+      ],
+      "min_price": null,
+      "max_age": "",
+      "max_length": null,
+      "min_length": null,
+      "same": []
+    },
+    {
+      "name": "Иркутск · сноуборд до 150 · ботинки, крепления",
+      "url": "https://www.avito.ru/irkutsk?q=%D1%81%D0%BD%D0%BE%D1%83%D0%B1%D0%BE%D1%80%D0%B4&s=104&pmax=15000",
+      "max_price": 15000,
+      "include": [],
+      "exclude": [
+        "чехол",
+        "стекло",
+        "запчаст"
+      ],
+      "min_price": null,
+      "max_age": "",
+      "max_length": 150,
+      "min_length": null,
+      "same": [
+        "ботинки",
+        "крепления"
+      ]
+    }
+  ]
+}

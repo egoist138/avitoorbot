@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Авито</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.35 -apple-system, sans-serif; background: #0f1115; color: #f4f4f5; }
+    main { max-width: 720px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 22px; margin: 0 0 6px; }
+    .muted { color: #9aa0a6; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
+    article { background: #1c1f26; border-radius: 16px; overflow: hidden; }
+    img { width: 100%; height: 160px; object-fit: cover; background: #111; display: block; }
+    .pad { padding: 12px; }
+    .price { font-weight: 700; font-size: 20px; margin: 6px 0; }
+    .desc { margin: 8px 0 0; white-space: pre-wrap; }
+    a.btn, button { display: block; width: 100%; text-align: center; text-decoration: none; border: 0; border-radius: 12px; padding: 12px; font: inherit; background: #2ea6ff; color: white; margin-top: 8px; }
+    button.ghost { background: transparent; color: #f4f4f5; border: 1px solid rgba(255,255,255,.14); }
+    button.danger { background: transparent; color: #e85d5d; border: 1px solid rgba(232,93,93,.45); }
+    textarea, input { width: 100%; border: 0; border-radius: 12px; padding: 12px; font: inherit; background: #1c1f26; color: inherit; margin: 8px 0; }
+    .row { display: flex; gap: 8px; }
+    .row button { flex: 1; }
+    .card { background: #1c1f26; border-radius: 16px; padding: 12px; margin: 8px 0; }
+    h2 { font-size: 15px; color: #9aa0a6; margin: 18px 0 8px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Авито</h1>
+    <div id="status" class="muted">Загрузка…</div>
+    <h2>Объявления</h2>
+    <div id="ads" class="grid"></div>
+    <h2>Новый поиск</h2>
+    <textarea id="query" rows="6" placeholder="Город: Иркутск
+Товар: сноуборд
+Цена: до 15000
+Длина: до 150 см
+В этом же объявлении: ботинки 42, крепления"></textarea>
+    <button id="add">Добавить</button>
+    <div class="row">
+      <button id="check" class="ghost">Проверить сейчас</button>
+      <button id="pause" class="ghost">Пауза</button>
+      <button id="quiet" class="ghost">Тишина</button>
+    </div>
+    <h2>Мои поиски</h2>
+    <div id="list"></div>
+    <h2>Если Авито молчит</h2>
+    <textarea id="cookie" placeholder="Cookie из Chrome"></textarea>
+    <button id="save-cookie" class="ghost">Сохранить cookie</button>
+    <div id="toast" class="muted"></div>
+  </main>
+  <script>
+    const key = new URLSearchParams(location.search).get("k") || "";
+    const $ = (id) => document.getElementById(id);
+    let state = { watches: [], ads: [] };
+
+    async function api(path, body) {
+      const response = await fetch(path + "?k=" + encodeURIComponent(key), {
+        method: body ? "POST" : "GET",
+        headers: { "Content-Type": "application/json" },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Не принял");
+      return data;
+    }
+
+    function esc(value) {
+      return String(value || "").replace(/[&<>"']/g, (ch) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
+    }
+
+    function render() {
+      $("status").textContent = state.status || "";
+      $("pause").textContent = state.paused ? "Снова включить" : "Пауза";
+      $("ads").innerHTML = (state.ads || []).map((ad) => `
+        <article>
+          ${ad.image ? `<img src="${esc(ad.image)}" alt="">` : `<img alt="">`}
+          <div class="pad">
+            <div>${esc(ad.title)}</div>
+            <div class="price">${esc(ad.price || "цена не указана")}</div>
+            <div class="muted">${esc(ad.place || "")}</div>
+            ${ad.description ? `<div class="desc">${esc(ad.description)}</div>` : ""}
+            <a class="btn" href="${esc(ad.url)}" target="_blank" rel="noopener">Открыть на Авито</a>
+          </div>
+        </article>
+      `).join("") || `<div class="muted">Пока нет карточек. Они появятся после удачной проверки Авито.</div>`;
+      $("list").innerHTML = (state.watches || []).map((watch, index) => `
+        <div class="card">
+          <div>${esc(watch.name)}</div>
+          <div class="muted">${esc(watch.price)}</div>
+          <button class="danger" data-i="${index}">Удалить</button>
+        </div>
+      `).join("") || `<div class="muted">Поисков нет.</div>`;
+    }
+
+    async function load() {
+      state = await api("/api/state");
+      render();
+    }
+
+    $("add").onclick = async () => {
+      const text = $("query").value.trim();
+      if (!text) return;
+      state = await api("/api/add", { text });
+      $("query").value = "";
+      render();
+      $("toast").textContent = state.reply || "Принял";
+    };
+    $("check").onclick = async () => { await api("/api/check", {}); $("toast").textContent = "Принял. Проверяю."; };
+    $("pause").onclick = async () => { state = await api("/api/pause", {}); render(); };
+    $("quiet").onclick = async () => { state = await api("/api/quiet", {}); render(); };
+    $("save-cookie").onclick = async () => {
+      await api("/api/cookie", { cookie: $("cookie").value.trim() });
+      $("cookie").value = "";
+      $("toast").textContent = "Принял. Cookie сохранён.";
+    };
+    $("list").onclick = async (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (!confirm("Удалить поиск?")) return;
+      state = await api("/api/delete", { index: Number(button.dataset.i) });
+      render();
+    };
+    load().catch((error) => { $("status").textContent = error.message; });
+  </script>
+</body>
+</html>
